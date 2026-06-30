@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Libro de Amor</title>
+    <style>
+        body { 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; background: #2c3e50; margin: 0; 
+            perspective: 2500px; font-family: 'Segoe UI', sans-serif; overflow: hidden;
+        }
+        .book { width: 90vw; max-width: 350px; height: 70vh; max-height: 500px; position: relative; transform-style: preserve-3d; }
+        .paper {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            transform-origin: left; transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d; box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .front, .back {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            backface-visibility: hidden; border-radius: 0 10px 10px 0; padding: 20px;
+            box-sizing: border-box; border: 1px solid rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .back { transform: rotateY(180deg); border-radius: 10px 0 0 10px; }
+        .flipped { transform: rotateY(-180deg); }
+        
+        .media-box { 
+            width: 85%; height: 180px; background: rgba(255,255,255,0.3); 
+            margin-bottom: 15px; display: flex; align-items: center; justify-content: center; 
+            border-radius: 15px; border: 5px double #ff4757; 
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.3); overflow: hidden;
+        }
+        .text-box {
+            width: 85%; padding: 10px; background: rgba(255,255,255,0.4);
+            border: 2px solid #ff4757; border-radius: 10px;
+            text-align: center; color: #333; font-weight: bold; font-size: 14px;
+        }
+        
+        .btn { position: absolute; bottom: 20px; z-index: 1000; cursor: pointer; font-size: 24px; padding: 15px 25px; border: none; background: rgba(255,255,255,0.9); border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .prev { left: 20px; } .next { right: 20px; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .heart { position: absolute; color: #ff4757; pointer-events: none; animation: pop 0.6s ease-out forwards; z-index: 2000; font-size: 20px; }
+        @keyframes pop {
+            0% { transform: scale(0) translateY(0); opacity: 1; }
+            100% { transform: scale(1.5) translateY(-100px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="btn prev" onclick="movePage(-1)">&#10094;</button>
+<div class="book" id="book"></div>
+<button class="btn next" onclick="movePage(1)">&#10095;</button>
+
+<script>
+    // --- EDITA AQUÍ TU CONTENIDO ---
+    const contenido = {
+        1: { media: 'IMG-20260512-WA0087.jpg', texto: 'Y pensar que con esta foto entraste a mi galeria y fue unos de los mejores dias el mejor cumpleaños que eh tenido y con esto me diste comienzo a poder hacer que lleguemos a poder tener algo' },
+        2: { media: 'IMG-20260517-WA0076.jpg', texto: 'con esta foto doy a uno de los mejores momentos que eh vivido al poder ir a una carrera juntos y mas al saber que en todo momento creiste en ti y yo poder irte apoyando cada que lo ocupabas y gracias por ese maravilloso recorrido de 5k y poder termina lo juntos' },
+        3: { media: 'IMG-20260517-WA0073.jpg', texto: 'y pensar que con esta foto me volviste a enamorar completamente con esos risos que te quedaron, y lo mucho que me costo hcte que me la pasaras  ' },
+        4: { media: 'WhatsApp Image 2026-06-30 at 1.14.30 AM.jpeg', texto: 'estas fotos tambien me costaron pero no sabes lo hermosa que te ves y pensar que estas dos fotos fueron un dia antes  de aquel primer beso que me diste practicamente porque aqui yo nomas no podia porque me daba pena de ese dia no hay fto pero estasson las mas cercanss(19-05-2026)' },
+        5: { media: 'IMG-20260518-WA0055.jpg', texto: 'Te quiero mucho pero muchooo,aqui estrenando ropa para el gymm que bella' },
+        6: { media: 'IMG-20260523-WA0033.jpg', texto: 'en esta foto te lucen mucho tus bellos ojos y esa hermosa ceja y no se diga esos aretes que te quedan super,lastima que te hacen daño si no te verias mas hermosa de lo normal' },
+        7: { media: 'IMG-20260523-WA0028.jpg', texto: 'y en esta tambien es una foto de tu gran agrado donde me dijiste que te ves muy bien y ni como discutuir porque site ves divinamente hermosa' },
+        8: { media: 'IMG-20260523-WA0038.jpg', texto: 'en esta bella foto mira como te veias me gustan cada uno de tus ragos faciales y vee en ese tiempo traias el pelo cortito y te veias muy bien asi pero te ves mas bella ahora ' },
+        9: { media: 'jessicorto.jpg', texto: 'primero que nada pido perdon por robarme esta foto pero tenia que ponerla y mas junto de esta,la verdad en esta foto me gusto verte porque nose tienss algoq eu me gusta me llama la atenión tu pelo asi se te veia bien pero mas ahora' },
+        10: { media: 'WhatsApp Video 2026-06-30 at 1.53.15 AM.mp4', tipo: 'video', texto: 'yo se que el amor a primera vista si ecxite soy participe de ello y tal ves fue casualidad o no encontrarnos en el camino o no,pero tal ves y llegamos justo al momento a la vida del uno al otro 💗' },
+        11: { media: 'IMG-20260523-WA0034.jpg', texto: 'y pensar que casi este dia que te tomaste esa foto es el dia que creo nos ivamos a juntar ahi mismo en las piscinas pero por causa de que con los que iba a ir no se cordinaron no fui, pero estoy esperando el dia para ir los dos ' },
+        12: { media: 'IMG-20260523-WA0036.jpg', texto: 'Tu aqui tirandome un beso sin saber que era para mi aunq no supiste decir a donde mero fuiste te ves que te la estabas pasando muy bien y aqui ya tenias el pelo mas largo ' },
+        13: { media: 'IMG-20260523-WA0037.jpg', texto: 'yo se que fotos asi no deberia de tener en mi celular pero esq ve en fotos asi te ves muy bella muy gupa en cada foto asi que me llegas a mandar asi me enamoro cada ves mas ' },
+        14: { media: 'IMG-20260523-WA0039.jpg', texto: 'yo se que la otra como sea pasa pero esta me costo mucho para que el amor de mi vida me la mandara y cuando me la mando me dijo que me la comiera,pero aun asi es y sera una de mis fotos que mass aprecio y qe esa va a durar mucho de fondo de pantlla ' },
+        15: { media: 'IMG-20260523-WA0035.jpg', texto: 'Más que amor es belleza lo me das con esa carita hermosa me gustas cada ves mas ' },
+        16: { media: 'IMG-20260523-WA0029.jpg', texto: 'con esta foto hacen mas que perfecto co la que te gust a ti de mi,esat foto me da mucho cariño mucha ternura al verte asi de niña con tus dos colitas' },
+        17: { media: 'IMG_20260603_133052_213.png', texto: 'ya no hubo mas fotos hasa esta del dia que me dijsite que te acompañara a coppel, ye andaba muy aguto ahi contigo para todos lados sin duda en donde mejor estoy es a tu lado ' },
+        18: { media: 'IMG_20260607_101404_288.png', texto: 'Un amor único que debio haber empezado mucho mas antes y que esta foto desato muchas cosas y sin duda la mejor foto que tenemos juntos din que se vean nuestaras caras' },
+        19: { media: 'IMG_20260607_101405_837.png', texto: 'Mi felicidad eres tú,foto donde ya no habia nervios por conocer a mi mamá mas que nada por nervios o pena con mi hermana y no me queda mas que agradecer esta bella bendicion que me pudo haber mandado dios al poder tenerte a mi lado este poco o mucho tiempo pero simplemente gracias por estar,  te quiero mucho mi vida hermosa  ' },
+        20: { media: 'WhatsApp Video 2026-06-30 at 2.16.56 AM.mp4', tipo: 'video', texto: '¡Te amo por siempre!<br> yo se que todavia no hay pediada pero con lo que tengo y siento me es mas facil y lo voy a intentar lo mas pronto posible de hacernos novios oficialmente 💗 ' }
+    };
+    // --------------------------------
+
+    const book = document.getElementById('book');
+    const colors = ['#FFADAD', '#FFD6A5', '#FDFFB6', '#CAFFBF', '#9BF6FF', '#A0C4FF', '#BDB2FF', '#FFC6FF', '#E2F0CB', '#FAD2E1'];
+    const totalPages = 20;
+
+    for (let i = 0; i < totalPages / 2; i++) {
+        const paper = document.createElement('div');
+        paper.className = 'paper';
+        paper.style.zIndex = (totalPages / 2) - i;
+        
+        const getHTML = (num) => {
+            const data = contenido[num] || { media: '', texto: 'Página ' + num };
+            const mediaContent = data.tipo === 'video' 
+                ? `<video controls><source src="${data.media}" type="video/mp4"></video>`
+                : `<img src="${data.media}" alt="Foto">`;
+            return `<div class="media-box">${mediaContent}</div><div class="text-box">${data.texto}</div>`;
+        };
+
+        paper.innerHTML = `
+            <div class="front" style="background: ${colors[i % colors.length]}">${getHTML((i * 2) + 1)}</div>
+            <div class="back" style="background: ${colors[i % colors.length]}">${getHTML((i * 2) + 2)}</div>`;
+        book.appendChild(paper);
+    }
+
+    let currentPaper = 0;
+    const papers = document.querySelectorAll('.paper');
+
+    function createHearts() {
+        for(let i=0; i<5; i++) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️'; heart.className = 'heart';
+            heart.style.left = (Math.random() * 80 + 10) + '%';
+            heart.style.top = '50%';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 600);
+        }
+    }
+
+    function movePage(direction) {
+        if (direction === 1 && currentPaper < papers.length) {
+            papers[currentPaper].classList.add('flipped');
+            papers[currentPaper].style.zIndex = currentPaper;
+            currentPaper++;
+            createHearts();
+        } else if (direction === -1 && currentPaper > 0) {
+            currentPaper--;
+            papers[currentPaper].classList.remove('flipped');
+            papers[currentPaper].style.zIndex = (papers.length - currentPaper);
+            createHearts();
+        }
+    }
+</script>
+</body>
+</html>
